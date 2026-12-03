@@ -1,0 +1,7 @@
+<web-view wx:if="{{url}}" src="{{url}}" binderror="loadFailed" />
+<view wx:elif="{{error}}" class="screen">
+  <view class="card">
+    <text aria-role="alert">{{error}}</text>
+    <button class="secondary submit" bindtap="backToPrint">返回打印页</button>
+  </view>
+</view>

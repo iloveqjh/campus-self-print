@@ -1,0 +1,17 @@
+<view class="records">
+  <view class="section-title">{{sectionTitle}}</view>
+  <view class="record" wx:for="{{records}}" wx:key="id">
+    <view class="record-heading">
+      <text class="record-name">{{item.name}}</text>
+      <text class="record-amount">{{item.amount}}</text>
+    </view>
+    <view class="record-row">
+      <text class="record-label">交易状态</text>
+      <text class="record-value">{{item.status}}</text>
+    </view>
+    <view class="record-row">
+      <text class="record-label">交易时间</text>
+      <text class="record-value">{{item.time}}</text>
+    </view>
+  </view>
+</view>

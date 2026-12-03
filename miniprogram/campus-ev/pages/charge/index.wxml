@@ -1,0 +1,126 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-copy">
+      <text class="hero-tag" wx:if="{{isDemo}}">{{isOfflinePreview ? '手机演示' : '本地模拟'}}</text>
+      <text class="hero-title">校园充电</text>
+      <text wx:if="{{environmentMessage}}" class="hero-desc">{{environmentMessage}}</text>
+    </view>
+    <button wx:if="{{scanAvailable}}" class="button button--primary button--compact" bindtap="scan" disabled="{{!!busyAction || scanBusy}}" loading="{{scanBusy}}">扫码选枪</button>
+  </view>
+
+  <view wx:if="{{error && error !== environmentMessage}}" class="notice notice--error" aria-role="alert">
+    <text>{{error}}</text>
+  </view>
+
+  <view wx:if="{{isDemo}}" class="card">
+    <view class="section-head">
+      <view class="section-copy">
+        <text class="section-title">演示身份</text>
+        <text wx:if="{{!signedIn}}" class="muted">{{isOfflinePreview ? '选择演示身份后可查看应收。选回同一身份可查看本次演示的订单。' : '选择演示身份后可查看应收。选回原身份可找回本机订单。'}}</text>
+      </view>
+    </view>
+    <view class="role-grid">
+      <button wx:for="{{roles}}" wx:key="id" class="role {{signedIn && persona === item.id ? 'role--active' : ''}}"
+        aria-label="{{item.label}}{{signedIn && persona === item.id ? '，已选择' : ''}}"
+        data-persona="{{item.id}}" bindtap="selectPersona" disabled="{{!!busyAction || scanBusy}}">{{item.label}}</button>
+    </view>
+  </view>
+
+  <view wx:elif="{{login}}" class="card">
+    <view class="section-head">
+      <text class="section-title">{{signedIn ? login.verified : login.title}}</text>
+    </view>
+    <button wx:if="{{!signedIn}}" class="button button--secondary full-width" bindtap="openAccount"
+      disabled="{{!!busyAction}}" loading="{{busyAction === 'identity'}}">{{login.button}}</button>
+  </view>
+
+  <view wx:if="{{currentOrder}}" class="card card--order">
+    <view class="section-head">
+      <view class="section-copy">
+        <text class="section-title">充电进度</text>
+        <text class="muted">{{currentOrder.connectorName}}</text>
+      </view>
+      <text class="pill pill--{{currentOrder.statusClass}}">{{currentOrder.statusText}}</text>
+    </view>
+    <view class="metric-grid">
+      <view class="metric">
+        <text class="metric-label">充电量</text>
+        <text class="metric-value">{{currentOrder.energyText}}</text>
+        <text wx:if="{{currentOrder.awaitingEnergy}}" class="metric-note">{{isOfflinePreview ? '结束后显示示例电量。' : '结束后回传电量。'}}</text>
+      </view>
+      <view class="metric">
+        <text class="metric-label">应收</text>
+        <text class="metric-value">{{currentOrder.payableText}}</text>
+      </view>
+    </view>
+    <text wx:if="{{currentOrder.hint}}" class="muted">{{currentOrder.hint}}</text>
+    <text wx:if="{{deviceConnected && !stopAvailable && currentOrder.status === 'charging'}}" class="muted">当前服务暂未开放结束充电。</text>
+    <button wx:if="{{stopAvailable && currentOrder.status === 'charging'}}" class="button button--secondary full-width"
+      bindtap="confirmStop" disabled="{{!canStop}}" loading="{{busyAction === 'stop'}}">{{stopLabel}}</button>
+  </view>
+
+  <view wx:if="{{showStations}}" class="card">
+    <view class="section-head">
+      <view class="section-copy">
+        <text class="section-title">充电枪口</text>
+        <text wx:if="{{selected}}" class="muted">已选 {{selected.name}}</text>
+      </view>
+      <button wx:if="{{isOfflinePreview}}" class="button button--secondary button--compact" bindtap="useExampleCode"
+        disabled="{{!!busyAction || scanBusy}}">用示例码</button>
+      <button class="button button--secondary button--compact" bindtap="refresh"
+        disabled="{{!!busyAction || scanBusy}}" loading="{{busyAction === 'refresh'}}">刷新</button>
+    </view>
+    <view wx:if="{{scanIssue}}" class="notice notice--error" aria-role="alert"><text>{{scanIssue}}</text></view>
+    <view wx:for="{{stations}}" wx:for-item="station" wx:key="id" class="station">
+      <text class="station-name">{{station.name}}</text>
+      <button wx:for="{{station.connectors}}" wx:for-item="connector" wx:key="id"
+        class="connector {{selected.id === connector.id ? 'connector--selected' : ''}}"
+        aria-label="{{connector.name}}，{{connector.statusText}}{{selected.id === connector.id ? '，已选择' : ''}}"
+        data-id="{{connector.id}}" bindtap="selectConnector" disabled="{{!!busyAction || scanBusy}}">
+        <text class="connector-name">{{connector.name}}</text>
+        <text class="pill pill--{{connector.status}}">{{connector.statusText}}</text>
+      </button>
+      <text wx:if="{{!station.connectors.length}}" class="empty">该站点暂无枪口。</text>
+    </view>
+    <text wx:if="{{!stations.length && !error}}" class="empty">{{initialized ? '暂无枪口。' : '正在读取枪口…'}}</text>
+
+    <view wx:if="{{deviceConnected && selected && !hasActiveOrder}}" class="quote">
+      <view class="section-head">
+        <view class="section-copy">
+          <text class="section-title">本次应收</text>
+          <text class="muted">{{quoteIssue || (!signedIn ? '请选择演示身份。' : quoteAmount !== '—' ? (isDemo ? '演示免费。' : '本次免费。') : '正在查询报价…')}}</text>
+        </view>
+        <text class="quote-amount">{{quoteAmount}}</text>
+      </view>
+      <text wx:if="{{selected.status !== 'available'}}" class="muted">枪口{{selected.statusText}}，请选择其他枪口。</text>
+      <text wx:if="{{selected.status === 'available' && !startAvailable && !quoteIssue}}" class="muted">当前服务暂未开放启动充电。</text>
+      <button wx:if="{{startAvailable}}" class="button button--primary full-width" bindtap="confirmStart" disabled="{{!canStart}}" loading="{{busyAction === 'start'}}">{{startLabel}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{signedIn}}" class="card">
+    <view class="section-head">
+      <text class="section-title">{{isOfflinePreview ? '演示订单' : '我的订单'}}</text>
+      <button wx:if="{{!showStations}}" class="button button--secondary button--compact" bindtap="refresh"
+        disabled="{{!!busyAction}}" loading="{{busyAction === 'refresh'}}">刷新</button>
+    </view>
+    <text wx:if="{{!orders.length}}" class="empty">{{ordersChecked ? '暂无订单。' : busyAction ? '正在读取订单…' : '暂时无法读取订单。'}}</text>
+    <view wx:for="{{orders}}" wx:key="id" class="order-row">
+      <button class="order-summary" data-id="{{item.id}}" bindtap="chooseOrder" disabled="{{!!busyAction}}"
+        aria-label="{{item.connectorName}}，{{item.statusText}}，{{detail.id === item.id ? '收起详情' : '查看详情'}}">
+        <view class="order-top">
+          <text class="connector-name">{{item.connectorName}}</text>
+          <text class="pill pill--{{item.statusClass}}">{{item.statusText}}</text>
+        </view>
+        <text class="muted">{{item.createdText}}</text>
+      </button>
+      <view wx:if="{{detail.id === item.id}}" class="order-details">
+        <view class="detail-row"><text class="detail-label">订单号</text><text class="detail-value" selectable="true">{{detail.id}}</text></view>
+        <view class="detail-row"><text class="detail-label">充电量</text><text class="detail-value">{{detail.energyText}}</text></view>
+        <view class="detail-row"><text class="detail-label">应收</text><text class="detail-value">{{detail.payableText}}</text></view>
+        <text wx:if="{{detail.awaitingEnergy}}" class="muted">{{isOfflinePreview ? '结束后显示示例电量。' : '结束后回传电量。'}}</text>
+        <text wx:elif="{{detail.hint}}" class="muted">{{detail.hint}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,72 @@
+<view class="operations">
+  <block wx:if="{{allowed}}">
+    <view class="overview">
+      <view class="overview-heading">
+        <text class="overview-title">运营概况</text>
+        <text class="overview-note">演示数据</text>
+      </view>
+      <view class="stats">
+        <view wx:for="{{summary}}" wx:key="label" class="stat">
+          <text class="stat-value">{{item.count}}</text>
+          <text class="stat-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="segments">
+      <button wx:for="{{tabs}}" wx:key="id" class="segment {{tab === item.id ? 'segment-active' : ''}}"
+        bindtap="selectTab" data-id="{{item.id}}" aria-label="{{item.label}}{{tab === item.id ? '，已选中' : ''}}">
+        {{item.label}}
+      </button>
+    </view>
+
+    <view class="toolbar">
+      <input class="search" value="{{query}}" placeholder="{{searchHint}}" aria-label="{{searchHint}}"
+        bindinput="search" maxlength="80" confirm-type="search" />
+      <picker class="status-picker" range="{{filters}}" range-key="label" value="{{statusIndex}}" bindchange="selectStatus">
+        <view class="status-control"><text>{{statusLabel}}</text><text aria-hidden="true">⌄</text></view>
+      </picker>
+    </view>
+
+    <view wx:if="{{!rows.length}}" class="empty">没有匹配的记录</view>
+    <block wx:elif="{{tab === 'devices'}}">
+      <view wx:for="{{rows}}" wx:key="id" class="record device">
+        <view class="record-main">
+          <text class="record-title">{{item.station}} · {{item.name}}</text>
+          <text class="status status-{{item.status}}">{{item.statusText}}</text>
+        </view>
+        <text class="record-meta">{{item.id}} · {{item.model}}</text>
+      </view>
+    </block>
+    <block wx:else>
+      <view wx:for="{{rows}}" wx:key="id" class="record">
+        <button class="order" bindtap="toggleOrder" data-id="{{item.id}}"
+          aria-label="{{item.id}}，{{item.statusText}}，{{openOrderId === item.id ? '收起详情' : '展开详情'}}">
+          <view class="record-main">
+            <text class="record-title">{{item.id}}</text>
+            <text class="status status-{{item.status}}">{{item.statusText}}</text>
+          </view>
+          <view class="record-main order-subtitle">
+            <text class="record-meta">{{item.station}} · {{item.deviceName}}</text>
+            <text class="order-amount">{{item.amount}}</text>
+          </view>
+          <view class="record-main">
+            <text class="record-meta">{{item.createdAt}}</text>
+            <text class="detail-indicator" aria-hidden="true">{{openOrderId === item.id ? '收起' : '详情'}}</text>
+          </view>
+        </button>
+        <view wx:if="{{openOrderId === item.id}}" class="details">
+          <view class="detail-row"><text class="detail-label">枪口编号</text><text class="detail-value">{{item.connectorId}}</text></view>
+          <view class="detail-row"><text class="detail-label">设备型号</text><text class="detail-value">{{item.model}}</text></view>
+          <view class="detail-row"><text class="detail-label">充电量</text><text class="detail-value">{{item.energy}}</text></view>
+          <view class="detail-row"><text class="detail-label">应收</text><text class="detail-value">{{item.amount}}</text></view>
+          <view class="detail-row"><text class="detail-label">创建时间</text><text class="detail-value">{{item.createdAt}}</text></view>
+        </view>
+      </view>
+    </block>
+  </block>
+  <view wx:else class="unavailable">
+    <text class="record-title">充电管理演示暂不可用</text>
+    <button class="back" bindtap="goBack">返回</button>
+  </view>
+</view>

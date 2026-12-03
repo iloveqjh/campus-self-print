@@ -1,0 +1,15 @@
+<view class="screen"><view class="card">
+  <text wx:if="{{loading}}" class="caption">正在读取模拟账单…</text>
+  <block wx:if="{{number && enabled}}">
+    <text class="caption">模拟金额，不扣款</text>
+    <text class="amount cashier-amount">¥{{amount}}</text>
+    <view class="order-line"><text>订单号</text><text selectable="{{true}}">{{number}}</text></view>
+  </block>
+  <text wx:if="{{status === 'paid'}}" class="caption">已收到模拟付款，返回订单可查看打印状态。</text>
+  <text wx:elif="{{status === 'review'}}" class="caption">模拟付款待核实，请返回订单查看。</text>
+  <text wx:elif="{{status === 'expired'}}" class="caption">此账单已过期，请返回订单。</text>
+  <text wx:if="{{error}}" class="error-text" aria-role="alert">{{error}}</text>
+  <button wx:if="{{enabled && status === 'pending'}}" class="primary submit" bindtap="pay" disabled="{{paying || loading || leaving}}" loading="{{paying}}">确认模拟付款</button>
+  <button wx:elif="{{enabled && error && !status && !loading}}" class="secondary submit" bindtap="reload" disabled="{{leaving}}">重新查询</button>
+  <button class="text-button cashier-back" bindtap="leave" disabled="{{paying || leaving}}">{{status === 'pending' ? '暂不付款，返回订单' : '返回订单'}}</button>
+</view></view>

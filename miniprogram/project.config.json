@@ -1,0 +1,33 @@
+{
+  "projectname": "campus-services",
+  "description": "数智校园服务演示",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "",
+  "appid": "touristappid",
+  "packOptions": {
+    "ignore": [
+      {
+        "value": "tests",
+        "type": "folder"
+      }
+    ],
+    "include": []
+  },
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "condition": false
+  },
+  "libVersion": "3.18.1",
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

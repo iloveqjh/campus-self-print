@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "自助打印",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f8f7fa",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black"
+}

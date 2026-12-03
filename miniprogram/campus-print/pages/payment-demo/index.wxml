@@ -1,0 +1,35 @@
+<view class="screen">
+  <block wx:if="{{enabled}}">
+    <view class="notice"><text>手机演示 · 不扣款、不出纸</text></view>
+    <view wx:if="{{expired}}" class="card">
+      <text class="section-title">演示报价已失效</text>
+      <button class="secondary submit" bindtap="returnToPrint">返回打印设置</button>
+    </view>
+    <view wx:elif="{{stage === 'quote'}}" class="card">
+      <text class="section-title">打印报价</text>
+      <text class="caption quoted-document">{{quote.name}}</text>
+      <text class="caption">{{quote.pageCount}} 页 · {{quote.sides}} · {{quote.copies}} 份 · {{quote.sheets}} 张纸</text>
+      <view class="summary">
+        <text>模拟金额 · ¥{{quote.unitPrice}}/面</text>
+        <text class="amount">¥{{quote.amount}}</text>
+      </view>
+      <button class="primary submit" bindtap="startPayment">去模拟付款</button>
+    </view>
+    <view wx:elif="{{stage === 'cashier'}}" class="card">
+      <text class="section-title">模拟收银台</text>
+      <text class="amount cashier-amount">¥{{quote.amount}}</text>
+      <button class="primary submit" bindtap="confirmPayment">确认模拟付款</button>
+      <button class="text-button cashier-back" bindtap="cancelPayment">取消，返回报价</button>
+    </view>
+    <view wx:elif="{{stage === 'completed'}}" class="card" aria-role="status">
+      <text class="section-title">模拟打印完成</text>
+      <text class="caption">演示订单 {{order.number}}</text>
+      <view class="order-line"><text>模拟付款</text><text>¥{{order.amount}} · 已确认</text></view>
+      <view class="order-line"><text>模拟排队</text><text>已处理</text></view>
+      <view class="order-line"><text>模拟打印</text><text>{{order.sheets}} 张纸 · 已完成</text></view>
+      <button wx:if="{{fromPrint}}" class="secondary submit" bindtap="returnToPrint">返回查看演示订单</button>
+      <button wx:else class="secondary submit" bindtap="restartDemo">再演示一次</button>
+    </view>
+  </block>
+  <view wx:else class="notice"><text>当前版本未开放手机演示。</text></view>
+</view>

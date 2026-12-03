@@ -1,0 +1,35 @@
+<view class="profile">
+  <view class="profile-card">
+    <view class="profile-heading">
+      <view class="profile-avatar">{{profile.initial}}</view>
+      <view class="profile-name">{{profile.name}}</view>
+    </view>
+    <view class="profile-row">
+      <text class="profile-label">学工号</text>
+      <text class="profile-value">{{profile.studentId}}</text>
+    </view>
+    <view class="profile-row">
+      <text class="profile-label">类型</text>
+      <text class="profile-value">{{profile.role}}</text>
+    </view>
+    <view class="profile-row">
+      <text class="profile-label">部门</text>
+      <text class="profile-value">{{profile.department}}</text>
+    </view>
+  </view>
+  <navigator class="profile-link" url="/pages/campus/records/index" open-type="switchTab" hover-class="profile-link-pressed">
+    <image class="profile-link-icon" src="../assets/records-tab-active.png" mode="aspectFit" />
+    <text>交易记录</text>
+  </navigator>
+  <view wx:if="{{showManagementDemo}}" class="management">
+    <view class="management-title">管理演示</view>
+    <navigator class="profile-link" url="/campus-print/pages/admin/index?preview=1" hover-class="profile-link-pressed">
+      <image class="profile-link-icon" src="../assets/print.png" mode="aspectFit" aria-hidden="true" />
+      <text>打印管理</text>
+    </navigator>
+    <navigator class="profile-link" url="/campus-ev/pages/operations/index?preview=1" hover-class="profile-link-pressed">
+      <image class="profile-link-icon" src="../assets/charging.png" mode="aspectFit" aria-hidden="true" />
+      <text>充电运营工作台</text>
+    </navigator>
+  </view>
+</view>

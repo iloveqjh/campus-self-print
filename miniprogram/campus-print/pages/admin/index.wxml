@@ -1,0 +1,96 @@
+<view class="screen">
+  <view wx:if="{{managementPreviewDenied}}" class="card">
+    <text class="section-title">当前环境未开放打印管理演示</text>
+  </view>
+  <view wx:elif="{{hidePrivate}}" class="card">
+    <text class="section-title">正在验证登录…</text>
+    <text wx:if="{{resumeError}}" class="error-text" aria-role="alert">{{resumeError}}</text>
+    <button wx:if="{{resumeError}}" class="secondary submit" bindtap="onShow">重试</button>
+  </view>
+  <view wx:elif="{{supportsAdmin === false}}" class="card"><text class="section-title">请在已配置微信登录的学校打印小程序中打开</text></view>
+  <view wx:elif="{{!loggedIn && !managementPreview}}" class="card">
+    <text class="section-title">{{loginTitle || '正在打开打印管理…'}}</text>
+    <text wx:if="{{loginError}}" class="error-text" aria-role="alert">{{loginError}}</text>
+    <button wx:if="{{loginAvailable}}" class="primary submit" bindtap="openHostLogin" loading="{{loginBusy}}" disabled="{{loginBusy}}">{{loginButton}}</button>
+    <button wx:elif="{{retryLoginCheck}}" class="secondary submit" bindtap="checkLogin">重新连接</button>
+  </view>
+  <block wx:else>
+    <view wx:if="{{error}}" class="notice danger" aria-role="alert"><text>{{error}}</text><button class="flat-button" bindtap="reload" disabled="{{busy || loading}}">刷新</button></view>
+    <view wx:if="{{!allowed && denied}}" class="card">
+      <text class="section-title">当前账号没有打印管理权限</text>
+      <text wx:if="{{pairAvailable}}" class="caption">将本人的配对码交给校方管理员，授权后刷新。</text>
+      <button wx:if="{{pairAvailable}}" class="primary submit" bindtap="copyPairingCode">复制我的配对码</button>
+      <button class="secondary submit" bindtap="reload" disabled="{{loading}}">刷新权限</button>
+    </view>
+    <text wx:elif="{{!allowed && !error && !managementPreview}}" class="empty">正在核验权限…</text>
+    <block wx:elif="{{allowed || managementPreview}}">
+      <view wx:if="{{managementPreview}}" class="notice"><text>管理演示 · 只读示例</text></view>
+      <view wx:elif="{{demoWorkspace}}" class="notice"><text>本地演示订单与打印设备</text></view>
+      <view wx:if="{{!selectedId}}" class="admin-tabs">
+        <button class="admin-tab {{section === 'devices' ? 'primary' : 'secondary'}}" data-section="devices" bindtap="selectSection" disabled="{{busy}}">打印设备</button>
+        <button class="admin-tab {{section === 'orders' ? 'primary' : 'secondary'}}" data-section="orders" bindtap="selectSection" disabled="{{busy}}">打印订单</button>
+      </view>
+      <block wx:if="{{section === 'devices'}}">
+        <view wx:if="{{pendingFeedback}}" class="notice">
+          <text>{{pendingFeedback}} 单有待处理反馈</text>
+          <button class="flat-button" bindtap="showAttentionOrders" disabled="{{busy || loading}}">查看订单</button>
+        </view>
+        <view wx:for="{{devices}}" wx:key="id" class="card">
+          <text class="section-title">{{item.name}}</text>
+          <view class="device-actions">
+            <text class="caption">{{item.mode === 'simulator' ? '模拟设备 · ' : ''}}{{item.online ? '在线' : '离线'}} · {{item.paused ? '已暂停接单' : '排队 ' + item.queue_count + ' 单'}}</text>
+            <button wx:if="{{!managementPreview}}" class="secondary" data-id="{{item.id}}" bindtap="toggleDevice" disabled="{{busy || loading}}">{{item.paused ? '恢复接单' : '暂停接单'}}</button>
+          </view>
+        </view>
+        <text wx:if="{{!devices.length && !error}}" class="empty">{{loading ? '正在读取设备…' : '还没有打印设备'}}</text>
+      </block>
+      <block wx:elif="{{selectedId}}">
+        <button class="text-button" bindtap="backToOrders" disabled="{{busy}}">‹ 返回订单</button>
+        <view wx:if="{{detail}}" class="card">
+          <text class="section-title">{{detail.statusLabel}}</text>
+          <view class="order-line"><text>订单号</text><text selectable="{{!managementPreview}}">{{detail.number}}</text></view>
+          <view class="order-line"><text>打印点</text><text>{{detail.device_name}}</text></view>
+          <view class="order-line"><text>打印设置</text><text>{{detail.page_count}} 页 · {{detail.duplex ? '双面' : '单面'}} · {{detail.copies}} 份</text></view>
+          <view class="order-line"><text>用纸</text><text>{{detail.sheets}} 张</text></view>
+        </view>
+        <view wx:if="{{detail.feedbackReason}}" class="card">
+          <text class="section-title">学生反馈</text>
+          <view class="order-line"><text>{{detail.feedbackReason}}</text><text>{{detail.pendingFeedback ? '待处理' : '已处理'}}</text></view>
+          <text wx:if="{{detail.pendingFeedback && !managementPreview}}" class="caption">到电脑后台的「问题反馈」记录处理结果。</text>
+        </view>
+        <view wx:if="{{!managementPreview && detail && (detail.can_confirm_completed || detail.can_confirm_failed)}}" class="card">
+          <label class="section-title" for="resolve-reason">现场核实结果</label>
+          <textarea id="resolve-reason" class="reason" maxlength="500" placeholder="现场情况（至少 3 个字）" value="{{reason}}" bindinput="changeReason" disabled="{{busy}}"/>
+          <view class="pick-actions">
+            <button wx:if="{{detail.can_confirm_completed}}" class="primary" data-outcome="completed" bindtap="resolveOrder" disabled="{{busy || loading}}">{{detail.simulation ? '确认模拟完成' : '确认已出纸'}}</button>
+            <button wx:if="{{detail.can_confirm_failed}}" class="secondary" data-outcome="failed" bindtap="resolveOrder" disabled="{{busy || loading}}">标记打印失败</button>
+          </view>
+        </view>
+        <text wx:if="{{actionError}}" class="error-text" aria-role="alert">{{actionError}}</text>
+        <text wx:if="{{!detail && loading}}" class="empty">正在读取订单…</text>
+      </block>
+      <block wx:else>
+        <view class="card admin-filter">
+          <view class="order-main">
+            <input class="search-field" value="{{searchInput}}" bindinput="changeSearch" bindconfirm="search" confirm-type="search" placeholder="输入订单号" aria-label="按订单号搜索" maxlength="80"/>
+            <button class="text-button" bindtap="search">搜索</button>
+          </view>
+          <label class="filter-check"><switch class="attention-switch" checked="{{attention}}" bindchange="toggleAttention" color="#54398c" aria-label="只看需关注的订单"/>只看需关注</label>
+        </view>
+        <button wx:for="{{list}}" wx:key="id" class="order-card" data-id="{{item.id}}" bindtap="selectOrder">
+          <view class="order-main"><text class="list-name">{{item.number}}</text><text class="list-status">{{item.statusLabel}}</text></view>
+          <view class="order-sub">
+            <text>{{item.device_name}} · {{item.copies}} 份</text>
+            <text wx:if="{{item.pendingFeedback}}">反馈待处理</text>
+          </view>
+        </button>
+        <text wx:if="{{!list.length && !error}}" class="empty">{{loading ? '正在读取订单…' : '没有符合条件的订单'}}</text>
+        <view wx:if="{{pages > 1}}" class="pagination">
+          <button class="text-button" data-step="-1" bindtap="turnPage" disabled="{{loading || page <= 1}}">上一页</button>
+          <text>{{page}} / {{pages}}</text>
+          <button class="text-button" data-step="1" bindtap="turnPage" disabled="{{loading || page >= pages}}">下一页</button>
+        </view>
+      </block>
+    </block>
+  </block>
+</view>

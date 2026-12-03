@@ -1,0 +1,24 @@
+{
+  "name": "campus-print-web",
+  "version": "1.0.0-rc.3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@lucide/vue": "1.71.0",
+    "pdfjs-dist": "6.5.438",
+    "qrcode": "1.5.4",
+    "vue": "3.5.45"
+  },
+  "devDependencies": {
+    "@types/qrcode": "1.5.6",
+    "@vitejs/plugin-vue": "6.0.10",
+    "typescript": "5.9.3",
+    "vite": "8.3.7",
+    "vue-tsc": "3.3.14"
+  }
+}

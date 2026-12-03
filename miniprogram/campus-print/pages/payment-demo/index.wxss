@@ -1,0 +1,5 @@
+@import "../../print.wxss";
+
+.cashier-amount { margin-top: 12rpx; }
+.cashier-back { width: 100%; margin-top: 8rpx; }
+.quoted-document { word-break: break-all; }

@@ -1,0 +1,156 @@
+page {
+  background: #f4f5f7;
+  color: #20242c;
+}
+
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f4f5f7;
+}
+
+.home-title {
+  display: flex;
+  align-items: center;
+  padding-left: 24rpx;
+  font-size: 31rpx;
+  font-weight: 700;
+  color: #111418;
+}
+
+.home {
+  padding: 16rpx 24rpx 32rpx;
+}
+
+.student-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 38rpx 62rpx 36rpx;
+  border-radius: 40rpx;
+  background: linear-gradient(153deg, #3b52fa 0%, #5d78f9 55%, #8ea4fa 100%);
+  color: #fff;
+  box-shadow: 0 16rpx 32rpx rgba(57, 76, 220, 0.22);
+}
+
+.card-circle {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.card-circle-top {
+  width: 242rpx;
+  height: 242rpx;
+  top: -62rpx;
+  right: -60rpx;
+}
+
+.card-circle-bottom {
+  width: 212rpx;
+  height: 212rpx;
+  left: -50rpx;
+  bottom: -93rpx;
+}
+
+.student-summary {
+  display: flex;
+  align-items: center;
+  gap: 30rpx;
+}
+
+.student-avatar {
+  display: flex;
+  width: 86rpx;
+  height: 86rpx;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 33rpx;
+  font-weight: 700;
+}
+
+.student-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.student-greeting {
+  margin-top: 5rpx;
+  color: #edf1ff;
+  font-size: 23rpx;
+}
+
+.student-details {
+  margin-top: 29rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.26);
+}
+
+.student-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18rpx;
+  font-size: 28rpx;
+  line-height: 1.75;
+}
+
+.student-label {
+  flex: none;
+  color: #ecf0ff;
+}
+
+.student-value {
+  text-align: right;
+}
+
+.section-title {
+  margin: 24rpx 32rpx 20rpx;
+  color: #52657f;
+  font-size: 27rpx;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15rpx;
+  margin: 0 14rpx;
+}
+
+.service-tile {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  min-height: 202rpx;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13rpx;
+  padding: 19rpx 12rpx 18rpx;
+  border-radius: 30rpx;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 11rpx 18rpx rgba(28, 38, 55, 0.105);
+}
+
+.service-tile-pressed {
+  background: #edf2ff;
+}
+
+.service-icon {
+  width: 106rpx;
+  height: 106rpx;
+}
+
+.service-name {
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}

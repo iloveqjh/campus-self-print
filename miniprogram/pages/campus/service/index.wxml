@@ -1,0 +1,33 @@
+<view wx:if="{{service}}" class="service-page">
+  <view class="service-heading">
+    <image class="heading-icon" src="{{icon}}" mode="aspectFit" aria-hidden="true" />
+    <view>
+      <view class="heading-title">{{service.name}}</view>
+      <view class="heading-note">功能预览</view>
+    </view>
+  </view>
+
+  <view wx:if="{{service.facts}}" class="facts">
+    <view wx:for="{{service.facts}}" wx:key="label" class="fact-row">
+      <text>{{item.label}}</text><text class="fact-value">{{item.value}}</text>
+    </view>
+  </view>
+
+  <view wx:for="{{service.sections}}" wx:for-item="section" wx:key="id" class="action-group">
+    <view wx:if="{{section.title}}" class="group-title">{{section.title}}</view>
+    <view class="action-list">
+      <block wx:for="{{section.items}}" wx:key="label">
+        <button class="action-button" hover-class="action-pressed" bindtap="selectAction" data-label="{{item.label}}" data-detail="{{item.detail}}">
+          <text>{{item.label}}</text>
+          <text class="action-mark" aria-hidden="true">{{activeAction === item.label ? '−' : '+'}}</text>
+        </button>
+        <view wx:if="{{activeAction === item.label}}" class="action-detail">{{actionDetail}}</view>
+      </block>
+    </view>
+  </view>
+
+</view>
+<view wx:else class="service-page">
+  <view class="group-title">找不到这个服务</view>
+  <navigator class="continue-button" url="/pages/campus/home/index" open-type="switchTab">回到首页</navigator>
+</view>

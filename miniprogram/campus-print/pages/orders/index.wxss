@@ -1,0 +1,8 @@
+@import "../../print.wxss";
+
+.order-feedback .feedback-toggle, .order-feedback .submit { width: 100%; min-height: 44px; }
+.feedback-head { display: flex; align-items: center; justify-content: space-between; }
+.feedback-head .text-button { min-height: 44px; }
+.feedback-title { font-size: 31rpx; font-weight: 650; line-height: 1.4; }
+.feedback-option { display: flex; align-items: center; min-height: 44px; gap: 14rpx; border-bottom: 1px solid #eeeaf1; }
+.feedback-option radio { flex: none; }

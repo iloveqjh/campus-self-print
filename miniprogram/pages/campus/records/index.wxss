@@ -1,0 +1,62 @@
+page {
+  background: #f4f5f7;
+  color: #172033;
+}
+
+.records {
+  padding: 18rpx 24rpx 30rpx;
+}
+
+.section-title {
+  margin: 0 8rpx 16rpx;
+  color: #64748b;
+  font-size: 25rpx;
+  line-height: 36rpx;
+}
+
+.record {
+  margin-bottom: 18rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 20rpx;
+  background: #fff;
+  box-shadow: 0 6rpx 16rpx rgba(23, 32, 51, 0.05);
+}
+
+.record-heading,
+.record-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.record-heading {
+  margin-bottom: 18rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #eef0f3;
+}
+
+.record-name,
+.record-amount {
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 42rpx;
+}
+
+.record-amount {
+  color: #098264;
+}
+
+.record-row {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  line-height: 38rpx;
+}
+
+.record-label {
+  color: #64748b;
+}
+
+.record-value {
+  text-align: right;
+}

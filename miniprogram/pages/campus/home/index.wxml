@@ -1,0 +1,36 @@
+<view class="home-header" style="padding-top: {{headerTop}}px;">
+  <view class="home-title" style="height: {{headerHeight}}px;">校园服务</view>
+</view>
+<view class="home">
+  <view class="student-card">
+    <view class="card-circle card-circle-top"></view>
+    <view class="card-circle card-circle-bottom"></view>
+    <view class="student-summary">
+      <view class="student-avatar" aria-hidden="true">{{profile.initial}}</view>
+      <view>
+        <view class="student-name">{{profile.name}}</view>
+        <view class="student-greeting">{{greeting}}</view>
+      </view>
+    </view>
+    <view class="student-details">
+      <view class="student-row"><text class="student-label">学工号</text><text class="student-value">{{profile.studentId}}</text></view>
+      <view class="student-row"><text class="student-label">类　型</text><text class="student-value">{{profile.role}}</text></view>
+      <view class="student-row"><text class="student-label">部　门</text><text class="student-value">{{profile.department}}</text></view>
+    </view>
+  </view>
+
+  <view class="section-title">常用功能</view>
+  <view class="service-grid">
+    <navigator
+      wx:for="{{services}}"
+      wx:key="id"
+      class="service-tile"
+      url="{{item.url}}"
+      open-type="{{item.openType}}"
+      hover-class="service-tile-pressed"
+    >
+      <image class="service-icon" src="{{item.icon}}" mode="aspectFit" aria-hidden="true" />
+      <text class="service-name">{{item.name}}</text>
+    </navigator>
+  </view>
+</view>

@@ -1,0 +1,4 @@
+@import "../../print.wxss";
+
+.cashier-amount { margin: 8rpx 0 30rpx; }
+.cashier-back { width: 100%; }

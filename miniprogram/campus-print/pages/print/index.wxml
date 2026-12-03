@@ -1,0 +1,204 @@
+<view wx:if="{{hidePrivate}}" class="screen"><view class="card">
+  <text class="section-title">正在验证登录…</text>
+  <text wx:if="{{resumeError}}" class="error-text" aria-role="alert">{{resumeError}}</text>
+  <button wx:if="{{resumeError}}" class="secondary submit" bindtap="onShow">重试</button>
+</view></view>
+<view wx:elif="{{!loggedIn}}" class="screen">
+  <view wx:if="{{!offlinePickerAvailable}}" class="card">
+    <text class="section-title">{{loginTitle || '正在打开自助打印…'}}</text>
+    <text wx:if="{{servicePending}}" class="caption pending-service-note">服务开通后可下单打印。</text>
+    <text wx:if="{{loginError}}" class="error-text" aria-role="alert">{{loginError}}</text>
+    <button wx:if="{{loginAvailable}}" class="primary submit" bindtap="openHostLogin" loading="{{loginBusy}}" disabled="{{loginBusy}}">{{loginBusy ? '正在登录…' : loginButton}}</button>
+    <button wx:elif="{{retryLoginCheck}}" class="secondary submit" bindtap="checkLogin">重新连接</button>
+  </view>
+  <block wx:if="{{offlinePickerAvailable}}">
+    <view class="notice"><text>打印演示 · 文件留在手机 · 不扣款、不出纸</text></view>
+    <view class="card source-card">
+      <text class="section-title">选择打印文件</text>
+      <view class="source-actions source-compact">
+        <button class="source-button primary" bindtap="testOfflineFile" disabled="{{offlinePickerBusy || offlinePreviewBusy}}">聊天文件</button>
+        <button class="source-button secondary" bindtap="testOfflinePhoto" disabled="{{offlinePickerBusy || offlinePreviewBusy}}">照片 / 拍照</button>
+      </view>
+      <view class="source-tools">
+        <button class="text-button" bindtap="useOfflineSample" disabled="{{offlinePickerBusy || offlinePreviewBusy}}">使用三页样例</button>
+      </view>
+      <text class="formats-list">手机里的文档可从微信文件传输助手选择。</text>
+      <text wx:if="{{offlinePickerStatus}}" class="caption pending-service-note" aria-role="status">{{offlinePickerStatus}}</text>
+      <text wx:if="{{offlinePickerError}}" class="error-text" aria-role="alert">{{offlinePickerError}}</text>
+      <button wx:if="{{offlinePreviewAvailable}}" class="secondary submit offline-preview-button" bindtap="previewOffline"
+        loading="{{offlinePreviewBusy}}" disabled="{{offlinePickerBusy || offlinePreviewBusy}}">{{offlineSampleVisible ? '收起样例' : offlinePreviewLabel}}</button>
+      <view wx:if="{{offlineSampleVisible}}" class="offline-sample">
+        <view wx:for="{{offlineSamplePages}}" wx:for-item="samplePage" wx:key="title" class="sample-sheet">
+          <text class="sample-title">{{samplePage.title}}</text>
+          <text wx:for="{{samplePage.lines}}" wx:for-item="line" wx:key="*this">{{line}}</text>
+          <text class="sample-page-number">{{index + 1}} / {{offlineSamplePages.length}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{offlinePreviewAvailable}}" class="card">
+      <text class="section-title">打印设置</text>
+      <block wx:if="{{offlineManualPageCount}}">
+        <view class="setting">
+          <text class="setting-label">文件总页数</text>
+          <input class="range" aria-label="文件总页数" type="number" maxlength="3"
+            value="{{offlineTotalPages}}" placeholder="请输入页数" bindinput="setOfflinePageCount" />
+        </view>
+        <text class="caption">请打开原文件确认页数，再填写模拟报价所用的页数。</text>
+      </block>
+      <view class="setting">
+        <text class="setting-label">打印页码</text>
+        <input class="range" aria-label="打印页码" maxlength="300"
+          value="{{offlineRange}}" placeholder="全部或 1-3、1,3" bindinput="setOfflineRange" />
+      </view>
+      <view class="setting">
+        <text class="setting-label">单双面</text>
+        <view class="segments">
+          <button class="segment {{offlineDuplex ? '' : 'selected'}}" data-sides="single"
+            bindtap="setOfflineSides" aria-pressed="{{!offlineDuplex}}">单面</button>
+          <button class="segment {{offlineDuplex ? 'selected' : ''}}" data-sides="double"
+            bindtap="setOfflineSides" aria-pressed="{{offlineDuplex}}">双面</button>
+        </view>
+      </view>
+      <view class="setting">
+        <text class="setting-label">份数</text>
+        <view class="stepper">
+          <button size="mini" class="step" aria-label="减少一份" data-step="-1" bindtap="changeOfflineCopies" disabled="{{offlineCopies <= 1}}">−</button>
+          <text class="count">{{offlineCopies}}</text>
+          <button size="mini" class="step" aria-label="增加一份" data-step="1" bindtap="changeOfflineCopies" disabled="{{offlineCopies >= 100}}">＋</button>
+        </view>
+      </view>
+      <text wx:if="{{offlineQuoteError}}" class="error-text" aria-role="alert">{{offlineQuoteError}}</text>
+      <block wx:if="{{offlineQuote}}">
+        <view class="summary print-total">
+          <view>
+            <text>模拟金额 · ¥{{offlineQuote.unitPrice}}/面</text>
+            <text class="caption">{{offlineQuote.pageCount}} 页 · {{offlineQuote.copies}} 份 · {{offlineQuote.sheets}} 张纸</text>
+          </view>
+          <text class="amount">¥{{offlineQuote.amount}}</text>
+        </view>
+        <button class="primary submit" bindtap="openOfflinePaymentDemo"
+          disabled="{{offlinePickerBusy || offlinePreviewBusy || offlineCheckoutBusy}}">核对报价</button>
+      </block>
+    </view>
+    <view wx:if="{{offlineOrders.length}}" id="offline-orders" class="card">
+      <text class="section-title">演示订单</text>
+      <view wx:for="{{offlineOrders}}" wx:key="number" class="offline-order">
+        <view class="order-main">
+          <text>{{item.number}}</text>
+          <text class="list-status">模拟打印完成</text>
+        </view>
+        <view class="order-sub">
+          <text>{{item.pageCount}} 页 · {{item.sides}} · {{item.copies}} 份 · {{item.sheets}} 张纸</text>
+          <text>¥{{item.amount}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>
+<view wx:else class="screen print-screen">
+  <view class="station">
+    <view class="station-tools">
+      <view class="station-labels">
+        <text class="station-label">打印点</text>
+        <text wx:if="{{point && point.online && !point.paused && !setupError && !loading}}" class="station-online">在线</text>
+      </view>
+      <view class="station-nav">
+        <button class="text-button" bindtap="openHistory">我的订单</button>
+        <button wx:if="{{canManage}}" class="text-button" bindtap="openManagement">打印管理</button>
+      </view>
+    </view>
+    <picker wx:if="{{!fixedPoint && points.length > 1}}" mode="selector" range="{{pointNames}}" value="{{pointIndex}}" bindchange="changePoint" disabled="{{pending || !!createdId}}" aria-label="切换打印点，当前为{{point.name}}">
+      <view class="station-picker"><text class="point-title station-name">{{point.name}}</text><text class="change-station">切换</text></view>
+    </picker>
+    <text wx:else class="point-title station-name">{{point ? point.name : (previewOnly ? '打印预览' : (loading ? '正在读取打印点…' : '自助打印'))}}</text>
+    <text wx:if="{{location}}" class="caption station-location">{{location}}</text>
+    <view wx:if="{{setupError}}" class="station-feedback station-error" aria-role="alert">
+      <text>{{setupError}}</text><button class="flat-button" bindtap="setup">重试</button>
+    </view>
+    <view wx:elif="{{!loading && pointStatus}}" class="station-feedback {{point && demo && point.available ? '' : 'station-warning'}}">
+      <text>{{pointStatus}}</text>
+      <button wx:if="{{canRefreshPoint}}" class="flat-button" bindtap="refreshPoint" disabled="{{refreshingPoint || fileBusy || pending}}">{{refreshingPoint ? '刷新中…' : '刷新'}}</button>
+    </view>
+  </view>
+
+  <button wx:if="{{pendingPrint && !file && !createdId && !retryName && !fileBusy && !loading && !setupError}}" class="pending-print" bindtap="openPendingPrint">
+    <text>{{pendingPrint.label}}</text><text class="pending-link">查看订单 ›</text>
+  </button>
+
+  <view wx:if="{{(point || previewOnly) && !loading && !setupError && !createdId}}" class="card source-card">
+    <view class="source-heading">
+      <view class="source-name">
+        <text class="section-title">{{file ? file.name : (retryName || '选择打印内容')}}</text>
+        <text wx:if="{{file}}" class="caption">{{file.page_count}} 页</text>
+      </view>
+      <button wx:if="{{file}}" size="mini" class="secondary preview-button" bindtap="preview" disabled="{{!quote || previewing || pending || fileBusy}}">{{previewing ? '打开中…' : '预览打印稿'}}</button>
+    </view>
+    <text wx:if="{{file && file.converted_to_pdf && quote}}" class="caption">付款前可预览并核对排版。</text>
+    <text wx:if="{{previewError}}" class="error-text" aria-role="alert">{{previewError}}</text>
+    <view class="source-actions {{file || retryName ? 'source-compact' : ''}}">
+      <button wx:if="{{localUploadAvailable}}" class="source-button {{file || retryName ? 'secondary' : 'primary'}}" bindtap="openLocalUpload" disabled="{{fileBusy || pending}}">
+        <view wx:if="{{!file && !retryName}}" class="source-icon" aria-hidden="true"><view class="folder-icon"></view></view>
+        <text>{{file || retryName ? '本地文件' : '选择本地文件'}}</text>
+      </button>
+      <button class="source-button {{localUploadAvailable || file || retryName ? 'secondary' : 'primary'}}" bindtap="chooseFile" disabled="{{fileBusy || pending}}">
+        <view wx:if="{{!file && !retryName}}" class="source-icon" aria-hidden="true"><view class="document-icon"></view></view>
+        <text>{{file || retryName ? (localUploadAvailable ? '聊天文件' : '更换文件') : '选聊天文件'}}</text>
+      </button>
+      <button class="source-button secondary" bindtap="choosePhoto" disabled="{{fileBusy || pending}}">
+        <view wx:if="{{!file && !retryName}}" class="source-icon" aria-hidden="true"><view class="image-icon"></view></view>
+        <text>{{localUploadAvailable && (file || retryName) ? '照片 / 拍照' : '选照片 / 拍照'}}</text>
+      </button>
+    </view>
+    <view wx:if="{{!file}}" class="source-tools">
+      <button class="formats" bindtap="toggleFormats" aria-expanded="{{showFormats}}">{{showFormats ? '收起选文件帮助' : (localUploadAvailable ? '选文件帮助' : '本机文件怎么选？')}}</button>
+      <button wx:if="{{demoTools && !file && !retryName}}" class="text-button sample-link" bindtap="loadSample" disabled="{{fileBusy || pending}}">用样例试印</button>
+    </view>
+    <block wx:if="{{showFormats && !file}}">
+      <text class="formats-list">{{localUploadAvailable ? '找不到手机文件时，可以先发到微信「文件传输助手」，再点「选聊天文件」。' : '先把文件发到微信「文件传输助手」，再点「选聊天文件」，从这段聊天中选择。'}}</text>
+      <text wx:if="{{extensions}}" class="formats-list">支持 {{extensions}}</text>
+    </block>
+    <text wx:if="{{fileBusy}}" class="caption">正在读取文件…</text>
+    <text wx:if="{{fileError && !fileBusy}}" class="error-text" aria-role="alert">{{fileError}}</text>
+    <button wx:if="{{localUploadRetry}}" class="secondary submit" bindtap="finishLocalUpload" disabled="{{fileBusy || pending}}">重新取回文件</button>
+    <button wx:if="{{retryName}}" class="primary submit" bindtap="retryUpload" loading="{{fileBusy}}" disabled="{{fileBusy || pending}}">重新上传</button>
+  </view>
+
+  <view wx:if="{{(point || previewOnly) && file && !createdId && !loading && !setupError}}" class="card">
+    <text class="section-title">打印设置</text>
+    <view class="setting">
+      <text class="setting-label">打印方式</text>
+      <view class="segments" aria-role="radiogroup">
+        <button size="mini" class="segment {{!duplex ? 'selected' : ''}}" aria-role="radio" aria-checked="{{!duplex}}" data-value="single" bindtap="changeDuplex" disabled="{{pending || fileBusy}}">单面</button>
+        <button size="mini" class="segment {{duplex ? 'selected' : ''}}" aria-role="radio" aria-checked="{{duplex}}" data-value="double" bindtap="changeDuplex" disabled="{{pending || fileBusy}}">双面</button>
+      </view>
+    </view>
+    <view class="setting">
+      <text class="setting-label">份数</text>
+      <view class="stepper">
+        <button size="mini" class="step" aria-label="减少一份" data-step="-1" bindtap="changeCopies" disabled="{{copies <= 1 || pending || fileBusy}}">−</button>
+        <text class="count">{{copies}}</text>
+        <button size="mini" class="step" aria-label="增加一份" data-step="1" bindtap="changeCopies" disabled="{{copies >= 100 || pending || fileBusy}}">＋</button>
+      </view>
+    </view>
+    <view class="setting">
+      <label class="setting-label" for="page-range">页码</label>
+      <input id="page-range" class="range" placeholder="全部页，如 1-3,5" value="{{pages}}" bindinput="changePages" disabled="{{pending || fileBusy}}" />
+    </view>
+    <view wx:if="{{quote}}" class="summary print-total">
+      <view class="print-quantity">
+        <text>{{quote.page_count}} 页{{quote.copies > 1 ? ' × ' + quote.copies + ' 份' : ''}} · {{quote.duplex ? '双面' : '单面'}}</text>
+        <text class="caption">共 {{quote.sheets}} 张纸</text>
+      </view>
+      <text class="amount">¥{{price}}</text>
+    </view>
+    <text wx:if="{{quoting}}" class="caption">正在计算价格…</text>
+    <view wx:if="{{quoteError}}" class="notice danger" aria-role="alert"><text>{{quoteError}}</text><button class="flat-button" bindtap="refreshQuote">重新计算</button></view>
+    <text wx:if="{{orderError}}" class="error-text" aria-role="alert">{{orderError}}</text>
+    <button wx:if="{{schoolPay || (point && demo && point.available)}}" class="primary submit" bindtap="submit" loading="{{pending}}" disabled="{{!quote || pending || fileBusy || previewing}}">{{schoolPay ? '去支付' : '去模拟支付'}}</button>
+  </view>
+  <view wx:if="{{createdId}}" class="card">
+    <text class="section-title">订单已创建</text>
+    <view class="pick-actions"><button class="primary" bindtap="openOrders">查看订单</button><button class="secondary" bindtap="newPrint">再印一份文件</button></view>
+  </view>
+  <text wx:if="{{orderError && (!file || createdId || setupError)}}" class="error-text" aria-role="alert">{{orderError}}</text>
+</view>

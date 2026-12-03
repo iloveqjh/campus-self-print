@@ -1,0 +1,228 @@
+/* The accounting app's presets and swatches are also used in Campus Print. */
+:root, [data-palette="campus"] {
+  color-scheme: light;
+  --paper: #f8f7fa;
+  --surface: #ffffff;
+  --ink: #241a30;
+  --muted: #706779;
+  --line: #e8e3ed;
+  --primary: #54398c;
+  --primary-pressed: #402b6b;
+  --on-primary: #ffffff;
+  --soft: #f1edf7;
+  --soft-hover: #ece4f5;
+  --field: #ffffff;
+  --field-line: #90849e;
+  --focus: #7456a8;
+  --accent: #ca5599;
+  --chart: #8850a4;
+  --positive: #347469;
+  --danger: #ac3550;
+  --hero: #57398d;
+  --hero-emphasis: #fff1fa;
+  --on-hero: #ffffff;
+  --backdrop: #221731aa;
+}
+
+:root[data-theme="forest"], [data-palette="forest"] {
+  color-scheme: light;
+  --paper: #f4f5ee; --surface: #fffef9; --ink: #202d25; --muted: #58665c; --line: #dfe5d9;
+  --primary: #275743; --primary-pressed: #193c2f; --on-primary: #ffffff;
+  --soft: #e5ecd9; --soft-hover: #e1e9d8; --field: #ffffff; --field-line: #7d907d; --focus: #3f795b;
+  --accent: #b8d17c; --chart: #4a7b58; --positive: #25604a; --danger: #8a322d;
+  --hero: #193c2f; --hero-emphasis: #ddf3a7; --on-hero: #ffffff; --backdrop: #182a23a8;
+}
+
+:root[data-theme="ocean"], [data-palette="ocean"] {
+  color-scheme: light;
+  --paper: #edf3f9; --surface: #ffffff; --ink: #172b44; --muted: #526781; --line: #d5e1eb;
+  --primary: #235480; --primary-pressed: #173b63; --on-primary: #ffffff;
+  --soft: #dbeafa; --soft-hover: #d7e6f3; --field: #ffffff; --field-line: #758aa0; --focus: #3469a5;
+  --accent: #60b1d7; --chart: #35689b; --positive: #236044; --danger: #8a322d;
+  --hero: #173b63; --hero-emphasis: #cfe9ff; --on-hero: #ffffff; --backdrop: #152c44aa;
+}
+
+:root[data-theme="midnight"], [data-palette="midnight"] {
+  color-scheme: dark;
+  --paper: #17131d; --surface: #211b29; --ink: #f4eef8; --muted: #bdb1c8; --line: #3b3046;
+  --primary: #c5b1ef; --primary-pressed: #ebd9ff; --on-primary: #24143a;
+  --soft: #30243d; --soft-hover: #3a2d55; --field: #282238; --field-line: #8a7fa3; --focus: #c5aaff;
+  --accent: #efa4d0; --chart: #bb98ed; --positive: #8dcdbb; --danger: #ffb2b8;
+  --hero: #342055; --hero-emphasis: #edcaff; --on-hero: #ffffff; --backdrop: #090611c2;
+}
+
+:root[data-theme="custom"], [data-palette="custom"] {
+  color-scheme: light;
+  --paper: var(--custom-paper); --surface: #ffffff; --ink: #241a30; --muted: #685e74; --line: var(--custom-line);
+  --primary: var(--custom-primary); --primary-pressed: var(--custom-pressed); --on-primary: #ffffff;
+  --soft: var(--custom-soft); --soft-hover: var(--custom-hover); --field: #ffffff;
+  --field-line: var(--custom-focus); --focus: var(--custom-focus);
+  --accent: var(--custom-accent); --chart: var(--custom-chart); --positive: #347469; --danger: #ac3550;
+  --hero: var(--custom-hero); --hero-emphasis: var(--custom-emphasis);
+  --on-hero: #ffffff; --backdrop: #221731aa;
+}
+
+
+
+.site-header {
+  position: relative;
+}
+
+.theme-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 7px;
+  border-radius: 8px;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+  list-style: none;
+}
+
+.theme-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.theme-trigger:hover,
+.theme-picker[open] .theme-trigger {
+  background: var(--soft);
+}
+
+.theme-trigger:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.theme-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% - 8px);
+  right: 24px;
+  width: min(356px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px #130c2026;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.theme-panel fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-panel legend {
+  color: var(--muted);
+  padding: 0 0 8px;
+  font-size: 12px;
+}
+
+.theme-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.theme-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.theme-choice:hover {
+  background: var(--soft-hover);
+}
+
+.theme-choice.selected {
+  border-color: var(--primary);
+  background: var(--soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.theme-choice input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.theme-swatches {
+  display: flex;
+  gap: 1px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--field-line);
+  border-radius: 5px;
+}
+
+.theme-swatches i {
+  width: 7px;
+  height: 15px;
+  background: var(--hero);
+}
+
+.theme-swatches i:nth-child(2) {
+  background: var(--accent);
+}
+
+.theme-swatches i:last-child {
+  background: var(--paper);
+}
+
+.custom-accent,
+.custom-accent span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.custom-accent {
+  margin-top: 12px;
+}
+
+.custom-accent input[type='color'] {
+  width: 44px;
+  height: 32px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.custom-accent code {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .theme-trigger {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+
+  .theme-trigger svg {
+    width: 14px;
+  }
+
+  .theme-panel {
+    right: 16px;
+  }
+}
+
+@media (max-width: 350px) {
+  .site-header .demo-badge {
+    display: none;
+  }
+}

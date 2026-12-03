@@ -1,0 +1,73 @@
+<view wx:if="{{hidePrivate}}" class="screen"><view class="card">
+  <text class="section-title">正在验证登录…</text>
+  <text wx:if="{{resumeError}}" class="error-text" aria-role="alert">{{resumeError}}</text>
+  <button wx:if="{{resumeError}}" class="secondary submit" bindtap="onShow">重试</button>
+</view></view>
+<view wx:elif="{{!loggedIn}}" class="screen"><view class="card">
+  <text class="section-title">{{loginTitle || '正在打开打印订单…'}}</text>
+  <text wx:if="{{loginError}}" class="error-text" aria-role="alert">{{loginError}}</text>
+  <button wx:if="{{loginAvailable}}" class="primary submit" bindtap="openHostLogin" loading="{{loginBusy}}" disabled="{{loginBusy}}">{{loginBusy ? '正在登录…' : loginButton}}</button>
+  <button wx:elif="{{retryLoginCheck}}" class="secondary submit" bindtap="checkLogin">重新连接</button>
+</view></view>
+<view wx:else class="screen">
+  <view class="orders-head">
+    <button wx:if="{{id}}" size="mini" class="text-button" bindtap="showList" disabled="{{paying || sendingFeedback}}">‹ 全部订单</button>
+    <text wx:else class="section-title">打印记录</text>
+    <button size="mini" class="text-button" bindtap="reload" disabled="{{loading || paying || sendingFeedback}}">刷新</button>
+  </view>
+  <view wx:if="{{error}}" class="notice danger" aria-role="alert"><text>{{error}}</text><button class="flat-button" bindtap="reload" disabled="{{loading || paying}}">重试</button></view>
+  <block wx:if="{{id}}">
+    <view wx:if="{{detail}}" class="card">
+      <text class="state-title">{{detail.status}}</text>
+      <text wx:if="{{detail.simulated}}" class="caption">本地模拟 · 不扣款、不出纸</text>
+      <text wx:if="{{detail.statusHint && !detail.simulated}}" class="caption">{{detail.statusHint}}</text>
+      <text class="document-name">{{detail.file_name}}</text>
+      <view class="order-line"><text>打印点</text><text>{{detail.device_name}}</text></view>
+      <view wx:if="{{detail.device_location && detail.device_location !== detail.device_name}}" class="order-line"><text>位置</text><text>{{detail.device_location}}</text></view>
+      <view class="order-line"><text>打印设置</text><text>{{detail.page_count}} 页 · {{detail.duplex ? '双面' : '单面'}} · {{detail.copies}} 份</text></view>
+      <view class="order-line"><text>订单金额</text><text class="price">¥{{detail.amount}}</text></view>
+      <view class="order-line"><text>订单号</text><text selectable="true">{{detail.number}}</text></view>
+      <text wx:if="{{paymentError}}" class="error-text">{{paymentError}}</text>
+      <button wx:if="{{detail.wechat && (detail.canCheckPayment || (allowWechat && detail.canPay))}}" class="primary submit" bindtap="pay" disabled="{{paying || loading || !!error}}" loading="{{paying}}">{{detail.canCheckPayment ? '查询付款结果' : '微信支付'}}</button>
+      <text wx:elif="{{detail.wechat && detail.canPay}}" class="caption">暂时无法付款，请稍后刷新。</text>
+      <button wx:if="{{detail.canClosePayment}}" size="mini" class="text-button" bindtap="closePayment" disabled="{{paying || loading || !!error}}">取消订单</button>
+      <button wx:if="{{allowDemo && detail.canPay}}" class="primary submit" bindtap="pay" disabled="{{paying || loading || !!error}}" loading="{{paying}}">{{detail.cashier ? '去模拟支付' : '确认模拟付款'}}</button>
+    </view>
+    <view wx:if="{{detail && (detail.canReport || detail.feedback)}}" class="card order-feedback">
+      <view wx:if="{{detail.feedback}}" class="feedback-status">
+        <text class="feedback-title">{{detail.feedback.status === 'resolved' ? '管理员已处理反馈' : '反馈已提交，等待处理'}}</text>
+        <text wx:if="{{detail.feedbackReason}}" class="caption">{{detail.feedbackReason}}</text>
+      </view>
+      <block wx:else>
+        <button wx:if="{{!feedbackOpen}}" class="secondary feedback-toggle" bindtap="toggleFeedback">打印有问题</button>
+        <view wx:else>
+          <view class="feedback-head">
+            <text class="feedback-title">遇到什么问题？</text>
+            <button size="mini" class="text-button" bindtap="toggleFeedback" disabled="{{sendingFeedback}}">收起</button>
+          </view>
+          <radio-group bindchange="selectFeedbackReason">
+            <label wx:for="{{feedbackReasons}}" wx:key="value" class="feedback-option">
+              <radio value="{{item.value}}" checked="{{selectedReason === item.value}}" disabled="{{sendingFeedback}}" color="#54398c" />
+              <text>{{item.label}}</text>
+            </label>
+          </radio-group>
+          <text wx:if="{{feedbackError}}" class="error-text" aria-role="alert">{{feedbackError}}</text>
+          <button class="primary submit" bindtap="submitFeedback" loading="{{sendingFeedback}}" disabled="{{!selectedReason || sendingFeedback || loading || !!error}}">提交反馈</button>
+        </view>
+      </block>
+    </view>
+    <text wx:if="{{!detail && loading}}" class="empty">正在读取订单…</text>
+  </block>
+  <block wx:else>
+    <text wx:if="{{!list.length && !error}}" class="empty">{{loading ? '正在读取订单…' : '还没有打印订单'}}</text>
+    <button wx:for="{{list}}" wx:key="id" class="order-card" data-id="{{item.id}}" bindtap="selectOrder">
+      <view class="order-main"><text class="list-name">{{item.file_name}}</text><text class="list-status">{{item.status}}</text></view>
+      <view class="order-sub"><text>{{item.device_name}} · {{item.copies}} 份</text><text>¥{{item.amount}}</text></view>
+    </button>
+    <view wx:if="{{pages > 1}}" class="pagination">
+      <button class="text-button" data-step="-1" bindtap="turnPage" disabled="{{loading || page <= 1}}">上一页</button>
+      <text>{{page}} / {{pages}}</text>
+      <button class="text-button" data-step="1" bindtap="turnPage" disabled="{{loading || page >= pages}}">下一页</button>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,63 @@
+{
+  "pages": [
+    "pages/campus/home/index",
+    "campus-print/pages/print/index",
+    "campus-print/pages/orders/index",
+    "campus-print/pages/admin/index",
+    "campus-print/pages/cashier/index",
+    "campus-print/pages/local-upload/index",
+    "campus-print/pages/payment-demo/index",
+    "pages/campus/service/index",
+    "pages/campus/records/index",
+    "pages/campus/profile/index"
+  ],
+  "entryPagePath": "pages/campus/home/index",
+  "subPackages": [
+    {
+      "root": "campus-ev",
+      "pages": [
+        "pages/charge/index",
+        "pages/operations/index"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarTitleText": "校园服务",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f8fa"
+  },
+  "tabBar": {
+    "color": "#66758a",
+    "selectedColor": "#235fee",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/campus/home/index",
+        "text": "首页",
+        "iconPath": "pages/campus/assets/home.png",
+        "selectedIconPath": "pages/campus/assets/home-active.png"
+      },
+      {
+        "pagePath": "pages/campus/records/index",
+        "text": "交易记录",
+        "iconPath": "pages/campus/assets/records-tab.png",
+        "selectedIconPath": "pages/campus/assets/records-tab-active.png"
+      },
+      {
+        "pagePath": "pages/campus/profile/index",
+        "text": "我的",
+        "iconPath": "pages/campus/assets/profile.png",
+        "selectedIconPath": "pages/campus/assets/profile-active.png"
+      }
+    ]
+  },
+  "networkTimeout": {
+    "request": 30000,
+    "uploadFile": 120000,
+    "downloadFile": 60000
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
